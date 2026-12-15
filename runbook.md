@@ -513,5 +513,17 @@ containers, exposed ports, and Dagster run history remain independent.
 | Sensor shows no runs | The sensor is stopped or outside its polling window. | Enable it explicitly or use the manual forecast runner. |
 | Existing schema rejected | The database is partial or incompatible. | Inspect the target; do not reset the wrong volume. |
 
+## Known bugs
+
+### Dagster context and `from __future__ import annotations`
+
+**Problem**: If you use `from __future__ import annotations`, Python stores
+`context: dg.AssetCheckExecutionContext` as a string annotation. Dagster 1.13.15
+then fails to recognize it as the valid context type.
+
+**Solution**: Do not use `from __future__ import annotations` in modules containing
+`@dg.asset`, `@dg.asset_check`, `@sensor`, or similar Dagster-decorated functions
+whose context parameters are type-annotated. Ruff enforces this (rule `TID251`).
+
 For test selection, see [docs/testing.md](docs/testing.md). For source
 reconstruction, see [docs/historical-rebuild.md](docs/historical-rebuild.md).
