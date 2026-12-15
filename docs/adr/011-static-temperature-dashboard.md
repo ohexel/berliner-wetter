@@ -2,7 +2,7 @@
 
 > **Renumbered.** This record was formerly ADR 010. Number 011 was not used before.
 
-Status: Accepted on the optional interactive-map feature branch.
+Status: Accepted. Merged to `main`.
 
 ## Context
 
