@@ -13,7 +13,7 @@ This document reports on the profiling, validation, and testing results. The bro
 - runtime validation tells us whether we can trust a run (and surfaces errors or warnings as early as possible in the pipeline);
 - unit tests tell us whether transformation and validation logic behaves as expected.
 
-At this stage, everything is done in ordinary Python (using `pytest` and persistent JSON reports) by design. The intention is to incrementally add tools or frameworks to automate or formalize specific aspects of the projects (see `docs/adr/002_architectural_scope.md`).
+At this stage, everything is done in ordinary Python (using `pytest` and persistent JSON reports) by design. The intention is to incrementally add tools or frameworks to automate or formalize specific aspects of the projects (see `docs/design-notes/architectural-scope.md`).
 
 # Scope
 

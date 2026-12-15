@@ -1,4 +1,7 @@
-# ADR 013: Scope forecast storage to Berlin and limit retention to 24 hours
+# ADR 009: Scope forecast storage to Berlin and limit retention to 24 hours
+
+> **Renumbered.** This record was formerly ADR 013. The number 009 was previously
+> used by [ADR 010, complete forecast horizon](010-complete-forecast-horizon-and-median-summary.md).
 
 Status: Accepted.
 
