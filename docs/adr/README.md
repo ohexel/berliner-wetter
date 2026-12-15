@@ -12,10 +12,19 @@ and serving contract are shaped as they are.
 6. [Berlin-local historical calendar](006-berlin-local-historical-calendar.md)
 7. [Lean, analyst-owned serving contract](007-lean-analyst-owned-serving-contract.md)
 8. [Canonical schema and safe restart](008-canonical-schema-and-safe-restart.md)
-9. [Berlin-scoped forecast storage and bounded retention](adr_013_weather_storage_scope_and_retention.md)
-10. [Complete forecast horizon and median-based summary](009-complete-forecast-horizon-and-median-summary.md)
-11. [Static, dependency-free temperature dashboard](010-static-temperature-dashboard.md)
+9. [Berlin-scoped forecast storage and bounded retention](009-weather-storage-scope-and-retention.md)
+10. [Complete forecast horizon and median-based summary](010-complete-forecast-horizon-and-median-summary.md)
+11. [Static, dependency-free temperature dashboard](011-static-temperature-dashboard.md)
 
-Earlier working notes or development-era ADRs may remain in this directory as
-project detail. The records linked above describe the supported handoff state;
+Numbers in the list match the file prefixes. Three records were renumbered to
+match this order:
+
+| Now | Formerly |
+|---|---|
+| ADR 009 (storage scope and retention) | ADR 013 |
+| ADR 010 (complete forecast horizon) | ADR 009 |
+| ADR 011 (static dashboard) | ADR 010 |
+
+Earlier working notes (architectural scope, why Dagster) are in
+[../design-notes/](../design-notes/). The records linked above describe the supported handoff state;
 the authoritative operational commands are in [../../runbook.md](../../runbook.md).

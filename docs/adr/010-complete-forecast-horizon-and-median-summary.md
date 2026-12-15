@@ -1,4 +1,7 @@
-# ADR 009: Complete forecast horizon and median-based neighborhood summary
+# ADR 010: Complete forecast horizon and median-based neighborhood summary
+
+> **Renumbered.** This record was formerly ADR 009. The number 010 was previously
+> used by [ADR 011, static dashboard](011-static-temperature-dashboard.md).
 
 Status: Accepted on the optional 25-point forecast feature branch.
 

@@ -1,4 +1,6 @@
-# ADR 010: Static, dependency-free temperature dashboard
+# ADR 011: Static, dependency-free temperature dashboard
+
+> **Renumbered.** This record was formerly ADR 010. Number 011 was not used before.
 
 Status: Accepted on the optional interactive-map feature branch.
 
