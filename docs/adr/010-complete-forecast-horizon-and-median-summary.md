@@ -3,7 +3,7 @@
 > **Renumbered.** This record was formerly ADR 009. The number 010 was previously
 > used by [ADR 011, static dashboard](011-static-temperature-dashboard.md).
 
-Status: Accepted on the optional 25-point forecast feature branch.
+Status: Accepted. Merged to `main`.
 
 ## Context
 
@@ -26,7 +26,7 @@ calendar hour; preserve the sign in both maximum and summed differences.
 Choose the earliest local timestamp whenever a maximum is tied.
 
 Process manual horizons sequentially, skip already validated partitions, and
-cap sensor source discovery and run submissions at five ready partitions per
+cap sensor source discovery and run submissions at ten ready partitions per
 evaluation.
 
 ## Consequences

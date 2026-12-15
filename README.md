@@ -1,4 +1,4 @@
-[The Germany project now lives in its own repo: https://github.com/ohexel/datlas]
+> The Germany project now lives in its own repo: [ohexel/datlas](https://github.com/ohexel/datlas).
 
 # 24h temperature forecast for Berlin neighborhoods
 
