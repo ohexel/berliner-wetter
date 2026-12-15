@@ -25,6 +25,7 @@ match this order:
 | ADR 010 (complete forecast horizon) | ADR 009 |
 | ADR 011 (static dashboard) | ADR 010 |
 
-Earlier working notes (architectural scope, why Dagster) are in
-[../design-notes/](../design-notes/). The records linked above describe the supported handoff state;
+Earlier working notes are in `docs/design-notes/`:
+[architectural scope](../design-notes/architectural-scope.md) and
+[why Dagster](../design-notes/why-dagster.md). The records linked above describe the supported handoff state;
 the authoritative operational commands are in [../../runbook.md](../../runbook.md).
