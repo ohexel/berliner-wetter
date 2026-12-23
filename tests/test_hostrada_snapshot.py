@@ -192,3 +192,66 @@ def test_reference_restore_uses_one_transaction_and_only_reference_tables(
     assert "--table=hostrada_plr_hourly_reference" in command
     assert "--table=hostrada_berlin_hourly_reference" in command
     assert arguments["cwd"] == tmp_path
+
+
+def test_reference_restore_in_local_mode_runs_pg_restore_without_docker(
+    tmp_path,
+    monkeypatch,
+):
+    manifest = SnapshotManifest.load()
+    archive = tmp_path / "reference.pgcustom"
+    archive.write_bytes(b"fixture")
+    quality = SnapshotQuality.from_row(
+        (True, 542, 542, 8760, 271559, 4747920, 8760, 0, 0, 0, 0, 0)
+    )
+    observed_commands = []
+    monkeypatch.setenv("BOOTSTRAP_PSQL_MODE", "local")
+    monkeypatch.setattr(
+        hostrada_snapshot,
+        "verify_archive",
+        lambda archive_path, observed_manifest: {"sha256": "fixture"},
+    )
+    monkeypatch.setattr(
+        hostrada_snapshot,
+        "verify_installed_geography",
+        lambda observed_manifest: {"plr_count": 542},
+    )
+    monkeypatch.setattr(
+        hostrada_snapshot,
+        "installed_reference_counts",
+        lambda: (0, 0),
+    )
+    monkeypatch.setattr(
+        hostrada_snapshot,
+        "validate_snapshot",
+        lambda observed_manifest: quality,
+    )
+    monkeypatch.setattr(
+        hostrada_snapshot,
+        "DatabaseSettings",
+        SimpleNamespace(
+            from_env=lambda: SimpleNamespace(
+                host="postgres",
+                port=5432,
+                user="pipeline_a",
+                database="pipeline_a",
+                password="not-a-real-secret",
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        hostrada_snapshot.subprocess,
+        "run",
+        lambda command, **kwargs: observed_commands.append((command, kwargs)),
+    )
+
+    hostrada_snapshot.restore_archive(archive, manifest, project_root=tmp_path)
+
+    command, arguments = observed_commands[0]
+    assert command[0] == "pg_restore"
+    assert "docker" not in command
+    assert command[command.index("--host") + 1] == "postgres"
+    assert command[command.index("--port") + 1] == "5432"
+    assert "--single-transaction" in command
+    assert arguments["env"]["PGPASSWORD"] == "not-a-real-secret"
+    assert "not-a-real-secret" not in command

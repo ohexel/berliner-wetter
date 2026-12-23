@@ -3,10 +3,11 @@ name = "capstone"
 version = "0.1.0"
 description = "Reproducible Berlin neighborhood temperature and historical-context pipeline"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = "==3.11.*"
 dependencies = [
     "dagster==1.13.15",
     "dagster-dg-cli>=1.13.15",
+    "dagster-postgres==0.29.15",
     "dagster-webserver==1.13.15",
     "eccodes<2.45",
     "geopandas>=1.1.4",
