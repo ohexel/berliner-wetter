@@ -6,14 +6,24 @@ set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$project_root"
 
-if [[ ! -f .env ]]; then
-    echo "Missing .env. Run: cp .env.example .env" >&2
+# BOOTSTRAP_PSQL_MODE=docker (default) runs psql inside the local Compose
+# postgres service. BOOTSTRAP_PSQL_MODE=local runs the psql client on this
+# machine against POSTGRES_HOST:POSTGRES_PORT, as inside the pipeline image.
+psql_mode="${BOOTSTRAP_PSQL_MODE:-docker}"
+
+if [[ "$psql_mode" == docker ]]; then
+    if [[ ! -f .env ]]; then
+        echo "Missing .env. Run: cp .env.example .env" >&2
+        exit 1
+    fi
+
+    set -a
+    source .env
+    set +a
+elif [[ "$psql_mode" != local ]]; then
+    echo "BOOTSTRAP_PSQL_MODE must be docker or local." >&2
     exit 1
 fi
-
-set -a
-source .env
-set +a
 
 required_variables=(
     POSTGRES_HOST
@@ -31,10 +41,17 @@ for variable_name in "${required_variables[@]}"; do
 done
 
 postgres_exec() {
-    docker compose \
-        --env-file .env \
-        -f docker/postgres.yml \
-        exec -T postgres "$@"
+    if [[ "$psql_mode" == local ]]; then
+        PGHOST="$POSTGRES_HOST" \
+        PGPORT="$POSTGRES_PORT" \
+        PGPASSWORD="$POSTGRES_PASSWORD" \
+            "$@"
+    else
+        docker compose \
+            --env-file .env \
+            -f docker/postgres.yml \
+            exec -T postgres "$@"
+    fi
 }
 
 psql_command() {

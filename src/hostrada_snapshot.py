@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import logging
+import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -270,17 +271,33 @@ def restore_archive(
         }
 
     settings = DatabaseSettings.from_env()
+    restore_environment = None
+    if os.environ.get("BOOTSTRAP_PSQL_MODE", "docker") == "local":
+        # Inside the pipeline image: use its pg_restore against the network
+        # database instead of exec-ing into the local Compose container.
+        launcher = [
+            "pg_restore",
+            "--host",
+            settings.host,
+            "--port",
+            str(settings.port),
+        ]
+        restore_environment = {**os.environ, "PGPASSWORD": settings.password}
+    else:
+        launcher = [
+            "docker",
+            "compose",
+            "--env-file",
+            ".env",
+            "-f",
+            "docker/postgres.yml",
+            "exec",
+            "-T",
+            "postgres",
+            "pg_restore",
+        ]
     command = [
-        "docker",
-        "compose",
-        "--env-file",
-        ".env",
-        "-f",
-        "docker/postgres.yml",
-        "exec",
-        "-T",
-        "postgres",
-        "pg_restore",
+        *launcher,
         "--username",
         settings.user,
         "--dbname",
@@ -301,7 +318,13 @@ def restore_archive(
         f"{manifest.expected_berlin_rows:,}",
     )
     with archive_path.open("rb") as archive:
-        subprocess.run(command, cwd=project_root, stdin=archive, check=True)
+        subprocess.run(
+            command,
+            cwd=project_root,
+            stdin=archive,
+            env=restore_environment,
+            check=True,
+        )
 
     quality = validate_snapshot(manifest)
     return {

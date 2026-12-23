@@ -44,11 +44,9 @@ CREATE SCHEMA raw;
 CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public;
 
 
---
--- Name: EXTENSION postgis; Type: COMMENT; Schema: -; Owner: -
---
-
-COMMENT ON EXTENSION postgis IS 'PostGIS geometry and geography spatial types and functions';
+-- The pg_dump COMMENT ON EXTENSION postgis statement is deliberately omitted:
+-- it needs extension ownership, which a non-superuser pipeline role does not
+-- have, and the extension already carries the same comment.
 
 
 --
