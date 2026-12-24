@@ -75,6 +75,10 @@ uv run --env-file .env python -m src.bootstrap \
   --offline
 ```
 
+The ICON grid comes from the MPI-M grid server over plain HTTP, because DWD's
+Open Data server no longer serves it. The download is checked against a pinned
+SHA-256; see [docs/data-sources.md](docs/data-sources.md#dwd-icon-forecast-grid).
+
 `--offline` applies to static data acquisition, not the initial Docker/Python
 dependency installation or subsequent live DWD forecast processing.
 
@@ -508,6 +512,7 @@ containers, exposed ports, and Dagster run history remain independent.
 | Reference checksum or archive-size mismatch | Archive does not match the committed manifest. | Obtain the correct archive; do not bypass verification. |
 | PLR geography fingerprint mismatch | Installed LOR geography differs from the reference snapshot. | Restore the matching geography or rebuild the reference deliberately. |
 | Static source unavailable | An official endpoint or network connection is unavailable. | Supply `--static-snapshot`; use `--offline` when appropriate. |
+| ICON grid download fails | The MPI-M server is unreachable or serves different bytes. | Supply `--static-snapshot`. Review a changed file before updating the pinned checksum. |
 | Population direct download fails | The provider's opaque direct URL may have changed. | The downloader restores the verified bundled CSV automatically; see [docs/data-sources.md](docs/data-sources.md). |
 | Requested forecast run unavailable | Run is unpublished, incomplete, outside retention, or entered in local time. | Choose another UTC run; inspect missing fields shown by the runner. |
 | Sensor shows no runs | The sensor is stopped or outside its polling window. | Enable it explicitly or use the manual forecast runner. |

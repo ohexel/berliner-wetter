@@ -9,6 +9,7 @@ class IconGridContract:
     source_grid_id: str
     source_path: Path
     source_url: str
+    source_url_sha256: str
     vertex_count: int
     cell_count: int
     vertices_per_cell: int
@@ -32,8 +33,12 @@ ICON_D2_GRID_CONTRACT = IconGridContract(
         "icon_grid_0047_R19B07_L.nc.bz2"
     ),
     source_url=(
-        "https://opendata.dwd.de/weather/lib/cdo/"
-        "icon_grid_0047_R19B07_L.nc.bz2"
+        "http://icon-downloads.mpimet.mpg.de/grids/public/edzw/"
+        "icon_grid_0047_R19B07_L.nc"
+    ),
+    # The mirror serves plain HTTP and an uncompressed file, so pin its bytes.
+    source_url_sha256=(
+        "ab6e963dfb252867a703238f710275d36690fdc8c9d769e7bd4bd6633d8ca8f8"
     ),
     vertex_count=272_089,
     cell_count=542_040,

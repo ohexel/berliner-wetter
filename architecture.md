@@ -51,7 +51,7 @@ is not a streaming platform, medical decision system, or dashboard product.
 | Berlin LOR planning areas | 542 polygons, geography dated 2023-01-01 | Slowly changing | Stable PLR identifiers and geometry. |
 | Berlin PLR name directory | 542 planning-area identifiers and names | Slowly changing | Analyst-facing neighborhood labels only. |
 | AfS population register | PLR, reference date 2025-12-31 | Slowly changing | Total residents and residents aged 65+. |
-| DWD ICON grid 0047 | 542,040 cells and 272,089 vertices | Static model grid | Forecast-cell geometry and spatial bridge. |
+| DWD ICON grid 0047 (from the MPI-M server) | 542,040 cells and 272,089 vertices | Static model grid | Forecast-cell geometry and spatial bridge. |
 | DWD ICON-D2-RUC | Forecast run, lead time, grid cell, indicator | Rolling forecast publication | Temperature, humidity, and wind fields. |
 | DWD HOSTRADA | Historical hour and 1 km grid cell | Historical reference, 1995–2025 | Neighborhood and Berlin historical comparisons. |
 
