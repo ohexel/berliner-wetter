@@ -166,12 +166,13 @@ for iteration, export, and deployment details.
 - Linux or another environment that can run Docker and Docker Compose.
 - Python 3.11, installed or managed by `uv`.
 - `uv`, Docker Engine, and the Docker Compose plugin.
-- Internet access to Python packages, the PostGIS image, Berlin Open Data, and
-  the DWD Open Data server; an optional static snapshot can replace source
+- Internet access to Python packages, the PostGIS image, Berlin Open Data, the
+  DWD Open Data server, and the MPI-M ICON grid server
+  (`icon-downloads.mpimet.mpg.de`, plain HTTP); an optional static snapshot can replace source
   downloads after dependencies and the container image are installed.
 - The separately distributed HOSTRADA reference archive,
   `hostrada-reference-1995-2025.pgcustom`.
-- Sufficient local disk space for PostgreSQL, the 201 MB compressed ICON grid,
+- Sufficient local disk space for PostgreSQL, the ICON grid (342 MB download, about 208 MB stored),
   the 232 MB reference archive, and the resulting database tables and indexes.
 
 Python dependencies are declared in `pyproject.toml`, locked in `uv.lock`, and

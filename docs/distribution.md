@@ -87,6 +87,12 @@ The optional archive contains:
 | `lor_planungsraum.geojson` | 18,248,622 bytes | Exact 542-PLR geography. |
 | `EWR_L21_202512E_Matrix.csv` | 117,296 bytes | Official population input. |
 
+The archived grid is the compressed file DWD published before removing it. A
+fresh download from the current MPI-M source has a different checksum (see
+[data-sources.md](data-sources.md#dwd-icon-forecast-grid)), so an archive created
+from a new installation will not match the committed manifest. Keep a copy of the
+existing archive.
+
 The archive contains original static source files, not prebuilt database
 tables. A snapshot-based bootstrap still processes the ICON grid and constructs
 its spatial bridge; the observed one-time clean-room installation took about

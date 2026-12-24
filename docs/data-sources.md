@@ -132,13 +132,35 @@ assessment of compatibility with the installed planning-area geography.
 - Publisher: Deutscher Wetterdienst.
 - Grid: `icon_grid_0047_R19B07_L`.
 - Source:
-  `https://opendata.dwd.de/weather/lib/cdo/icon_grid_0047_R19B07_L.nc.bz2`.
-- Compressed source size: 201,429,184 bytes.
-- SHA-256:
-  `985ae3f69611fa224c5506417520f6291d14f3135a73d5e88901a24e99dc6648`.
+  `http://icon-downloads.mpimet.mpg.de/grids/public/edzw/icon_grid_0047_R19B07_L.nc`,
+  listed in the
+  [MPI-M grid catalogue](http://icon-downloads.mpimet.mpg.de/dwd_grids.xml).
+- Download: 342,009,024 bytes, uncompressed NetCDF.
+- Download SHA-256:
+  `ab6e963dfb252867a703238f710275d36690fdc8c9d769e7bd4bd6633d8ca8f8`.
+- Stored as `icon_grid_0047_R19B07_L.nc.bz2`, compressed by the downloader.
 - Vertices: 272,089.
 - Cells: 542,040.
 - Cell-to-vertex topology rows: 1,626,120.
+
+### Source change on 2026-12-24
+
+The grid was first taken from
+`https://opendata.dwd.de/weather/lib/cdo/icon_grid_0047_R19B07_L.nc.bz2`
+(201,429,184 bytes, SHA-256
+`985ae3f69611fa224c5506417520f6291d14f3135a73d5e88901a24e99dc6648`). That
+directory now returns 404.
+
+The MPI-M file has the same grid UUID
+(`c6b12daa-91ad-6404-5b26-c1b6452a2a20`) as an ICON-D2-RUC forecast field
+downloaded that day, and the same vertex and cell counts. It is not a
+byte-identical copy of the old DWD file once compressed, so the two have
+different checksums. Installations and static archives that hold the old file
+keep working.
+
+The server is reached over plain HTTP. The pinned checksum protects against
+altered or changed content; if the check fails, review the new file before
+updating the pin.
 
 The complete model grid is initialized once. PostgreSQL then stores a
 Berlin-specific spatial bridge and forecast mask; hourly temperature processing
@@ -146,13 +168,23 @@ does not retain nationwide decoded cell values in PostgreSQL.
 
 DWD's [Open Data FAQ](https://www.dwd.de/DE/leistungen/opendata/faqs_opendata.html)
 states that DWD geodata may be reused under CC BY 4.0 with source attribution.
-No separate, grid-file-specific license statement was located for
-`icon_grid_0047_R19B07_L.nc.bz2`. This project therefore assumes that the grid,
-which DWD distributes as supporting ICON model data, is covered by the same CC
-BY 4.0 terms as the associated forecast geodata. That is an explicit project
-assumption rather than a confirmed product-specific statement. Attribute the
-source to Deutscher Wetterdienst and recheck the assumption before publicly
-redistributing the optional static archive.
+No grid-file-specific license statement was located. Reviewed on 2026-12-24:
+
+- the MPI-M server's
+  [help page](http://icon-downloads.mpimet.mpg.de/readme.html) and grid
+  catalogue state no license or terms of use. The help page describes a public
+  web site that mirrors the grid directory;
+- the metadata read from the grid file names the Max Planck Institute for
+  Meteorology and Deutscher Wetterdienst as institution, with no license
+  attribute found;
+- the legal pages on `mpimet.mpg.de` were not reachable and have not been read.
+
+This project assumes that the grid is covered by the same CC BY 4.0 terms as
+DWD's forecast geodata. That is an explicit project assumption rather than a
+confirmed product-specific statement, and it is weaker for a copy from the
+MPI-M server than for the file DWD itself published. Attribute Deutscher
+Wetterdienst and the Max Planck Institute for Meteorology, and confirm the terms
+with them before publicly redistributing a grid taken from this server.
 
 ## DWD ICON-D2-RUC forecast fields
 

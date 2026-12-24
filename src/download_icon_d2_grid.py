@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import bz2
 import hashlib
 import json
 import logging
@@ -60,49 +61,71 @@ def sha256_file(path: Path) -> str:
 
 
 def download_file(session: requests.Session, target: Path, logger: logging.Logger) -> dict:
+    """
+    Download the uncompressed grid, verify it, and store it bz2-compressed.
+
+    The target is replaced only after the checksum has passed.
+    """
     logger.info("Downloading ICON-D2 grid definition")
     logger.info("Source URL: %s", GRID_URL)
 
-    with session.get(
-        GRID_URL,
-        stream=True,
-        timeout=TIMEOUT_SECONDS,
-        allow_redirects=True,
-    ) as response:
-        response.raise_for_status()
+    partial = target.with_name(target.name + ".part")
+    digest = hashlib.sha256()
 
-        logger.info("HTTP status: %s", response.status_code)
-        logger.info("Resolved URL: %s", response.url)
-        logger.info("Content-Type: %s", response.headers.get("Content-Type"))
-        logger.info("Content-Length: %s", response.headers.get("Content-Length"))
+    try:
+        with session.get(
+            GRID_URL,
+            stream=True,
+            timeout=TIMEOUT_SECONDS,
+            allow_redirects=True,
+        ) as response:
+            response.raise_for_status()
 
-        with target.open("wb") as handle:
-            for chunk in response.iter_content(chunk_size=1024 * 1024):
-                if chunk:
-                    handle.write(chunk)
+            logger.info("HTTP status: %s", response.status_code)
+            logger.info("Resolved URL: %s", response.url)
+            logger.info("Content-Type: %s", response.headers.get("Content-Type"))
+            logger.info("Content-Length: %s", response.headers.get("Content-Length"))
 
-        redirect_chain = [
-            {
-                "status_code": item.status_code,
-                "url": item.url,
-                "location": item.headers.get("Location"),
-            }
-            for item in response.history
-        ]
+            with bz2.open(partial, "wb") as handle:
+                for chunk in response.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        digest.update(chunk)
+                        handle.write(chunk)
 
-        return {
-            "source_url": GRID_URL,
-            "resolved_url": response.url,
-            "redirect_chain": redirect_chain,
-            "http_status": response.status_code,
-            "content_type": response.headers.get("Content-Type"),
-            "content_length_header": response.headers.get("Content-Length"),
+        expected = ICON_D2_GRID_CONTRACT.source_url_sha256
+        if digest.hexdigest() != expected:
+            raise ValueError(
+                "Downloaded ICON grid failed SHA-256 verification: "
+                f"observed {digest.hexdigest()}; expected {expected}"
+            )
+
+        partial.replace(target)
+    finally:
+        partial.unlink(missing_ok=True)
+
+    redirect_chain = [
+        {
+            "status_code": item.status_code,
+            "url": item.url,
+            "location": item.headers.get("Location"),
         }
+        for item in response.history
+    ]
+
+    return {
+        "source_url": GRID_URL,
+        "source_sha256": digest.hexdigest(),
+        "resolved_url": response.url,
+        "redirect_chain": redirect_chain,
+        "http_status": response.status_code,
+        "content_type": response.headers.get("Content-Type"),
+        "content_length_header": response.headers.get("Content-Length"),
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Download the official DWD ICON-D2 grid definition."
+        description="Download the DWD ICON-D2 grid definition."
     )
     parser.add_argument(
         "--output-dir",
@@ -132,7 +155,7 @@ def main() -> int:
         "source": {
             "publisher": "Deutscher Wetterdienst (DWD)",
             "source_url": GRID_URL,
-            "access": "DWD Open Data",
+            "access": "MPI-M ICON grid server",
             "authentication_required": False,
         },
         "download": {},
@@ -171,9 +194,6 @@ def main() -> int:
         logger.exception("Download failed: %s", exc)
         metadata["status"] = "failed"
         metadata["error"] = str(exc)
-
-        if target.exists() and metadata["status"] == "failed":
-            target.unlink(missing_ok=True)
 
     metadata["completed_at"] = utc_now()
 
